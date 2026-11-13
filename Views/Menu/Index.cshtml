@@ -1,0 +1,86 @@
+
+@model List<RestaurantOrderingSystem.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "Restaurant Menu";
+}
+
+<div class="container mt-4">
+
+    <h1 class="text-center mb-4">Our Menu</h1>
+
+    <p class="text-center text-muted mb-4">
+        Browse our selection of food and drinks.
+    </p>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            No menu items are currently available.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h4 class="card-title">
+                                @item.Name
+                            </h4>
+
+                            <p class="text-muted">
+                                @item.Category
+                            </p>
+
+                            <p class="card-text">
+                                @item.Description
+                            </p>
+
+                            <h5 class="mt-auto">
+                                @item.Price.ToString("C")
+                            </h5>
+
+                            <div class="mt-2">
+                                @if (item.IsAvailable)
+                                {
+                                    <span class="badge bg-success">
+                                        Available
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Unavailable
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="mt-3">
+
+                                <a asp-controller="Menu"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-primary w-100">
+                                    View Details
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

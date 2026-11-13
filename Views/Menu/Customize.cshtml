@@ -1,0 +1,138 @@
+
+@model RestaurantOrderingSystem.Models.MenuItem
+@using RestaurantOrderingSystem.Models
+
+@{
+    ViewData["Title"] = "Customize Order";
+
+    var customizations =
+        ViewBag.Customizations as List<Customization>
+        ?? new List<Customization>();
+}
+
+<div class="container mt-4">
+
+    <h2>Customize @Model.Name</h2>
+
+    <p class="text-muted">@Model.Description</p>
+
+    <h4>Base Price: @Model.Price.ToString("C")</h4>
+
+    <hr />
+
+    <h5>Choose Your Extras</h5>
+
+    @foreach (var option in customizations)
+    {
+        <div class="form-check mb-2">
+            <input class="form-check-input customization-option"
+                   type="checkbox"
+                   id="option-@option.Id"
+                   value="@option.AdditionalPrice"
+                   data-name="@option.Name" />
+
+            <label class="form-check-label"
+                   for="option-@option.Id">
+                @option.Name
+                (+@option.AdditionalPrice.ToString("C"))
+            </label>
+        </div>
+    }
+
+    <hr />
+
+    <div class="mb-3">
+        <label for="quantity" class="form-label">
+            Quantity
+        </label>
+
+        <input type="number"
+               id="quantity"
+               class="form-control"
+               value="1"
+               min="1"
+               max="20"
+               style="max-width: 120px;" />
+    </div>
+
+    <h4>
+        Total: <span id="totalPrice">@Model.Price.ToString("C")</span>
+    </h4>
+
+    <button type="button"
+            class="btn btn-success mt-3"
+            id="addToCartBtn">
+        Add to Cart
+    </button>
+
+    <a asp-controller="Menu"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="btn btn-secondary mt-3">
+        Back
+    </a>
+
+</div>
+
+@section Scripts {
+    <script>
+        const basePrice = @Model.Price.ToString(
+            "0.00",
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+
+        const quantityInput = document.getElementById("quantity");
+        const checkboxes =
+            document.querySelectorAll(".customization-option");
+        const totalPrice = document.getElementById("totalPrice");
+
+        function updateTotal() {
+            let extras = 0;
+
+            checkboxes.forEach(option => {
+                if (option.checked) {
+                    extras += Number(option.value);
+                }
+            });
+
+            let quantity = Number(quantityInput.value);
+
+            if (!Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 20) {
+                totalPrice.textContent = "Invalid quantity";
+                return;
+            }
+
+            const total = (basePrice + extras) * quantity;
+
+            totalPrice.textContent = total.toLocaleString(
+                "en-US",
+                {
+                    style: "currency",
+                    currency: "USD"
+                }
+            );
+        }
+
+        checkboxes.forEach(option => {
+            option.addEventListener("change", updateTotal);
+        });
+
+        quantityInput.addEventListener("input", updateTotal);
+
+        document.getElementById("addToCartBtn")
+            .addEventListener("click", function () {
+                const quantity = Number(quantityInput.value);
+
+                if (!Number.isInteger(quantity) ||
+                    quantity < 1 ||
+                    quantity > 20) {
+                    alert("Please enter a quantity between 1 and 20.");
+                    return;
+                }
+
+                alert("Cart functionality will be connected next.");
+            });
+    </script>
+}
