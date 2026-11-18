@@ -1,0 +1,17 @@
+@model IEnumerable<RestaurantOrderingSystem.Models.Order>
+
+@{
+    ViewData["Title"] = "Track Order";
+}
+
+<div class="container mt-5">
+    <h2>@ViewData["Title"]</h2>
+
+    <form method="get" asp-action="Details" class="mb-4">
+        <div class="form-group">
+            <label for="orderId">Enter Order Number:</label>
+            <input type="number" class="form-control" id="orderId" name="id" required />
+        </div>
+        <button type="submit" class="btn btn-primary mt-2">Track Order</button>
+    </form>
+</div>
