@@ -14,6 +14,7 @@ namespace RestaurantOrderingSystem.Services
         public DbSet<MenuItem> MenuItems => Set<MenuItem>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+        public DbSet<Employee> Employees => Set<Employee>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -49,6 +50,19 @@ namespace RestaurantOrderingSystem.Services
                     MenuItemId = 1,
                     Quantity = 2
                 }
+            );
+
+            modelBuilder.Entity<Employee>().HasData(
+                 new Employee
+                 {
+                     Id = 1,
+                     FirstName = "Marcus",
+                     LastName = "Vance",
+                     Position = "Manager",
+                     Email = "marcus.vance@restaurant.com",
+                     PhoneNumber = "423-555-0101",
+                     HireDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc)
+                 }
             );
         }
     }
