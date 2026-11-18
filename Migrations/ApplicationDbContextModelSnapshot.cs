@@ -3,7 +3,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using RestaurantOrderingSystem.Data;
+using RestaurantOrderingSystem.Services;
 
 #nullable disable
 
@@ -31,6 +31,13 @@ namespace RestaurantOrderingSystem.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Burgers"
+                        });
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.Customer", b =>
@@ -60,6 +67,16 @@ namespace RestaurantOrderingSystem.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Customers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "",
+                            FirstName = "Jane",
+                            LastName = "Doe",
+                            PhoneNumber = ""
+                        });
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.MenuItem", b =>
@@ -92,6 +109,17 @@ namespace RestaurantOrderingSystem.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("MenuItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 1,
+                            Description = "",
+                            IsAvailable = true,
+                            Name = "Cheeseburger",
+                            Price = 9.99m
+                        });
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.Order", b =>
@@ -114,6 +142,15 @@ namespace RestaurantOrderingSystem.Migrations
                     b.HasIndex("CustomerId");
 
                     b.ToTable("Orders");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 101,
+                            CustomerId = 1,
+                            OrderDate = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            OrderStatus = 1
+                        });
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.OrderItem", b =>
@@ -138,6 +175,15 @@ namespace RestaurantOrderingSystem.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MenuItemId = 1,
+                            OrderId = 101,
+                            Quantity = 2
+                        });
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.MenuItem", b =>

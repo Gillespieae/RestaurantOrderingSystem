@@ -7,42 +7,11 @@
 <div class="container mt-5">
     <h2>@ViewData["Title"]</h2>
 
-    <form method="get" asp-action="Index" class="mb-4">
+    <form method="get" asp-action="Details" class="mb-4">
         <div class="form-group">
             <label for="orderId">Enter Order Number:</label>
             <input type="number" class="form-control" id="orderId" name="id" required />
         </div>
         <button type="submit" class="btn btn-primary mt-2">Track Order</button>
     </form>
-
-    @if (Model != null)
-    {
-        foreach (var order in Model)
-        {
-            <div class="card mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Order Number: @order.Id</h5>
-                    <p class="card-text"><strong>Customer Name:</strong> @order.Customer?.FirstName @order.Customer?.LastName</p>
-                    <p class="card-text"><strong>Status:</strong> @order.OrderStatus</p>
-
-                    <h6>Items Ordered:</h6>
-                    <ul>
-                        @foreach (var item in order.OrderItems)
-                        {
-                            <li>@item.MenuItem?.Name - Quantity: @item.Quantity</li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        }
-    }
-    else if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger">
-            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-            {
-                <p>@error.ErrorMessage</p>
-            }
-        </div>
-    }
 </div>

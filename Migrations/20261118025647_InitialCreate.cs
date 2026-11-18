@@ -111,6 +111,31 @@ namespace RestaurantOrderingSystem.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.InsertData(
+                table: "Categories",
+                columns: new[] { "Id", "Name" },
+                values: new object[] { 1, "Burgers" });
+
+            migrationBuilder.InsertData(
+                table: "Customers",
+                columns: new[] { "Id", "Email", "FirstName", "LastName", "PhoneNumber" },
+                values: new object[] { 1, "", "Jane", "Doe", "" });
+
+            migrationBuilder.InsertData(
+                table: "MenuItems",
+                columns: new[] { "Id", "CategoryId", "Description", "IsAvailable", "Name", "Price" },
+                values: new object[] { 1, 1, "", true, "Cheeseburger", 9.99m });
+
+            migrationBuilder.InsertData(
+                table: "Orders",
+                columns: new[] { "Id", "CustomerId", "OrderDate", "OrderStatus" },
+                values: new object[] { 101, 1, new DateTime(2026, 11, 18, 2, 56, 47, 59, DateTimeKind.Utc).AddTicks(959), 1 });
+
+            migrationBuilder.InsertData(
+                table: "OrderItems",
+                columns: new[] { "Id", "MenuItemId", "OrderId", "Quantity" },
+                values: new object[] { 1, 1, 101, 2 });
+
             migrationBuilder.CreateIndex(
                 name: "IX_MenuItems_CategoryId",
                 table: "MenuItems",
