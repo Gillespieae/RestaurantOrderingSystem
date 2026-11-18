@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using RestaurantOrderingSystem.Data;
+using RestaurantOrderingSystem.Services;
 using RestaurantOrderingSystem.Models;
 
 namespace RestaurantOrderingSystem.Controllers
@@ -61,10 +61,11 @@ namespace RestaurantOrderingSystem.Controllers
 
             if (order == null)
             {
-                return NotFound();
+                ModelState.AddModelError("", "Order not found.");
+                return View("Index");   
             }
 
-            return View(order);
+            return View("TrackedOrderInfo", order);
         }
     }
 }

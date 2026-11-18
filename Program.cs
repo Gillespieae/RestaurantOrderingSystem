@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RestaurantOrderingSystem.Data;
+using RestaurantOrderingSystem.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
