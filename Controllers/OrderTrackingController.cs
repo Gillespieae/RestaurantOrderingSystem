@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RestaurantOrderingSystem.Services;
@@ -27,12 +28,16 @@ namespace RestaurantOrderingSystem.Controllers
 
                 if (order == null)
                 {
-                    ModelState.AddModelError(string.Empty, "Order not found with the specified number.");
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Order not found with the specified number."
+                    );
                 }
 
-                // Pass single order or list depending on your view structure; 
-                // here we pass a list containing the searched order or empty if searching by ID
-                var singleList = order != null ? new List<Order> { order } : new List<Order>();
+                var singleList = order != null
+                    ? new List<Order> { order }
+                    : new List<Order>();
+
                 return View(singleList);
             }
 
@@ -50,19 +55,28 @@ namespace RestaurantOrderingSystem.Controllers
         {
             if (id == null)
             {
-                return NotFound();
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Please enter a valid order number."
+                );
+
+                return View("Index", new List<Order>());
             }
 
             var order = await _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.MenuItem)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null)
             {
-                ModelState.AddModelError("", "Order not found.");
-                return View("Index");   
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Order not found. Please check your order number."
+                );
+
+                return View("Index", new List<Order>());
             }
 
             return View("TrackedOrderInfo", order);

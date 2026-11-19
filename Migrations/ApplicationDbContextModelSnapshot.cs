@@ -141,6 +141,10 @@ namespace RestaurantOrderingSystem.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("INTEGER");
 
@@ -164,6 +168,7 @@ namespace RestaurantOrderingSystem.Migrations
                             Id = 1,
                             CategoryId = 1,
                             Description = "",
+                            ImageUrl = "",
                             IsAvailable = true,
                             Name = "Cheeseburger",
                             Price = 9.99m
@@ -236,13 +241,13 @@ namespace RestaurantOrderingSystem.Migrations
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.MenuItem", b =>
                 {
-                    b.HasOne("RestaurantOrderingSystem.Models.Category", "Category")
+                    b.HasOne("RestaurantOrderingSystem.Models.Category", "CategoryNavigation")
                         .WithMany("MenuItems")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Category");
+                    b.Navigation("CategoryNavigation");
                 });
 
             modelBuilder.Entity("RestaurantOrderingSystem.Models.Order", b =>
