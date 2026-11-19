@@ -81,5 +81,25 @@ namespace RestaurantOrderingSystem.Controllers
 
             return View("TrackedOrderInfo", order);
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            var order = await _context.Orders.FindAsync(id);
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            if (Enum.TryParse<OrderStatus>(status, true, out var parsedStatus))
+            {
+                order.OrderStatus = parsedStatus;
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Details), new { id = order.Id });
+        }
     }
 }
