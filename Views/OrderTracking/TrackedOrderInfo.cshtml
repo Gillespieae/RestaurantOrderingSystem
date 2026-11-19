@@ -1,12 +1,46 @@
 @model RestaurantOrderingSystem.Models.Order
 
+
+@{
+    var statusOptions = new[]
+    {
+        (Status: "Pending", Badge: "bg-warning", ActiveClass: "btn-warning text-light", InactiveClass: "btn-outline-warning"),
+        (Status: "Preparing", Badge: "bg-info", ActiveClass: "btn-info text-light", InactiveClass: "btn-outline-info"),
+        (Status: "Ready", Badge: "bg-success", ActiveClass: "btn-success text-light", InactiveClass: "btn-outline-success"),
+        (Status: "Received", Badge: "bg-primary", ActiveClass: "btn-primary text-light", InactiveClass: "btn-outline-primary"),
+        (Status: "Cancelled", Badge: "bg-danger", ActiveClass: "btn-danger text-light", InactiveClass: "btn-outline-danger")
+    };
+
+    var currentStatus = Model.OrderStatus.ToString();
+    var matchedOption = statusOptions.FirstOrDefault(o =>
+        string.Equals(o.Status, currentStatus, StringComparison.OrdinalIgnoreCase));
+    var badgeClass = string.IsNullOrEmpty(matchedOption.Badge) ? "bg-secondary" : matchedOption.Badge;
+}
+
+
 <h2>Order Details</h2>
 <div class="card p-4 mt-3">
     <h4>Order Number: @Model.Id</h4>
     <p><strong>Customer Name:</strong> @Model.Customer?.FirstName @Model.Customer?.LastName</p>
     <p><strong>Order Date:</strong> @Model.OrderDate.ToString("g")</p>
-    <p><strong>Status:</strong> <span class="badge bg-info">@Model.OrderStatus</span></p>
-    
+    <p><strong>Status:</strong> <span class="badge @badgeClass">@Model.OrderStatus</span></p>
+
+    <div class="d-flex flex-wrap gap-2 mt-2 mb-2">
+        @foreach (var option in statusOptions)
+        {
+            var isCurrent = string.Equals(currentStatus, option.Status, StringComparison.OrdinalIgnoreCase);
+            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="status" value="@option.Status" />
+                <button type="submit"
+                        class="btn btn-sm @(isCurrent ? option.ActiveClass : option.InactiveClass)">
+                    @option.Status
+                </button>
+            </form>
+        }
+    </div>
+
     <h5 class="mt-3">Items Ordered:</h5>
     <ul class="list-group">
         @foreach (var item in Model.OrderItems)
