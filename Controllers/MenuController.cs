@@ -10,27 +10,64 @@ namespace RestaurantOrderingSystem.Controllers
     {
         private readonly ApplicationDbContext _context = context;
 
-        // GET: MenuItems
+        // Displays all menu items
         public async Task<IActionResult> Index()
         {
             var menuItems = await _context.MenuItems
-                .Include(m => m.Category)
+                .Include(m => m.CategoryNavigation)
                 .ToListAsync();
             return View(menuItems);
         }
 
-        // GET: MenuItems/Details/5
+        // Displays details for one menu item
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
 
-            var menuItem = await _context.MenuItems
-                .Include(m => m.Category)
+            var item = await _context.MenuItems
+                .Include(m => m.CategoryNavigation)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
-            if (menuItem == null) return NotFound();
+            if (item == null) return NotFound();
 
-            return View(menuItem);
+            return View(item);
+        }
+
+        // Displays customizations for one menu item
+        public async Task<IActionResult> Customize(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var item = await _context.MenuItems
+                .Include(m => m.CategoryNavigation)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (item == null) return NotFound();
+
+            if (!item.IsAvailable)
+            {
+                return BadRequest("This menu item is currently unavailable.");
+            }
+
+            var customizations = new List<Customization>
+            {
+                new() { Id = 1, Name = "Add Cheese", AdditionalPrice = 1.00m },
+                new() { Id = 2, Name = "Add Bacon", AdditionalPrice = 1.50m },
+                new() { Id = 3, Name = "Add Tomato", AdditionalPrice = 0.50m },
+                new() { Id = 4, Name = "Add Lettuce", AdditionalPrice = 0.50m },
+                new() { Id = 5, Name = "Add Onion", AdditionalPrice = 0.50m },
+                new() { Id = 6, Name = "Add Pickles", AdditionalPrice = 0.50m },
+                new() { Id = 7, Name = "No Tomato", AdditionalPrice = 0.00m },
+                new() { Id = 8, Name = "No Lettuce", AdditionalPrice = 0.00m },
+                new() { Id = 9, Name = "No Onion", AdditionalPrice = 0.00m },
+                new() { Id = 10, Name = "No Pickles", AdditionalPrice = 0.00m },
+                new() { Id = 11, Name = "No Cheese", AdditionalPrice = 0.00m },
+                new() { Id = 12, Name = "Extra Sauce", AdditionalPrice = 0.50m }
+            };
+
+            ViewBag.Customizations = customizations;
+
+            return View(item);
         }
 
         // GET: MenuItems/Create
@@ -43,9 +80,9 @@ namespace RestaurantOrderingSystem.Controllers
         // POST: MenuItems/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Description,Price,CategoryId")] MenuItem menuItem)
+        public async Task<IActionResult> Create([Bind("Id,Name,Description,Price,CategoryId,IsAvailable")] MenuItem menuItem)
         {
-            ModelState.Remove(nameof(MenuItem.Category));
+            ModelState.Remove(nameof(MenuItem.CategoryNavigation));
 
             if (ModelState.IsValid)
             {
@@ -73,11 +110,11 @@ namespace RestaurantOrderingSystem.Controllers
         // POST: MenuItems/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,Price,CategoryId")] MenuItem menuItem)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,Price,CategoryId,IsAvailable")] MenuItem menuItem)
         {
             if (id != menuItem.Id) return NotFound();
 
-            ModelState.Remove(nameof(MenuItem.Category));
+            ModelState.Remove(nameof(MenuItem.CategoryNavigation));
 
             if (ModelState.IsValid)
             {
@@ -105,7 +142,7 @@ namespace RestaurantOrderingSystem.Controllers
             if (id == null) return NotFound();
 
             var menuItem = await _context.MenuItems
-                .Include(m => m.Category)
+                .Include(m => m.CategoryNavigation)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (menuItem == null) return NotFound();
