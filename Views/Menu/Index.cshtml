@@ -2,16 +2,28 @@
 @model List<RestaurantOrderingSystem.Models.MenuItem>
 
 @{
-    ViewData["Title"] = "Restaurant Menu";
+    ViewData["Title"] = "Our Menu";
+
+    var categories = Model?
+        .Select(item => item.Category)
+        .Where(category => !string.IsNullOrWhiteSpace(category))
+        .Distinct()
+        .OrderBy(category => category)
+        .ToList() ?? new List<string>();
 }
 
-<div class="container mt-4">
+<section class="menu-page">
 
-    <h1 class="text-center mb-4">Our Menu</h1>
+    <div class="menu-heading">
+        <span class="section-label">FRESH FROM THE GRILL</span>
 
-    <p class="text-center text-muted mb-4">
-        Browse our selection of food and drinks.
-    </p>
+        <h1>Explore Our Menu</h1>
+
+        <p>
+            From juicy burgers to classic comfort food,
+            there's something for everyone.
+        </p>
+    </div>
 
     @if (Model == null || !Model.Any())
     {
@@ -21,53 +33,96 @@
     }
     else
     {
-        <div class="row">
+        <!-- Menu category filters -->
+        <div class="menu-filters">
+            <button type="button"
+                    class="menu-filter active"
+                    data-category="all">
+                All Items
+            </button>
+
+            @foreach (var category in categories)
+            {
+                <button type="button"
+                        class="menu-filter"
+                        data-category="@category">
+                    @category
+                </button>
+            }
+        </div>
+
+        <!-- Menu items -->
+        <div class="row g-4" id="menuGrid">
 
             @foreach (var item in Model)
             {
-                <div class="col-md-6 col-lg-4 mb-4">
+                var imageName = item.Name switch
+                {
+                    "Cheeseburger" => "Burger.jpg",
+                    "Chicken Sandwich" => "ChickenSandwich.jpg",
+                    "French Fries" => "FrenchFries.jpg",
+                    "Salad" => "Salad.jpg",
+                    "Tomato Soup" => "TomatoSoup.jpg",
+                    "Grilled Cheese" => "GrilledCheese.jpg",
+                    "Soft Drink" => "Coke.jpg",
+                    _ => ""
+                };
 
-                    <div class="card h-100 shadow-sm">
+                <div class="col-md-6 col-lg-4 menu-grid-item"
+                     data-category="@item.Category">
 
-                        <div class="card-body d-flex flex-column">
+                    <div class="menu-card">
 
-                            <h4 class="card-title">
-                                @item.Name
-                            </h4>
+                        <div class="menu-card-image">
+                            @if (!string.IsNullOrEmpty(imageName))
+                            {
+                                <img src="@Url.Content("~/images/menu/" + imageName)"
+                                     alt="@item.Name"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="menu-image-placeholder">
+                                    🍽️
+                                </div>
+                            }
 
-                            <p class="text-muted">
+                            @if (item.IsAvailable)
+                            {
+                                <span class="menu-availability available">
+                                    Available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="menu-availability unavailable">
+                                    Unavailable
+                                </span>
+                            }
+                        </div>
+
+                        <div class="menu-card-content">
+
+                            <span class="menu-category">
                                 @item.Category
-                            </p>
+                            </span>
 
-                            <p class="card-text">
+                            <h3>@item.Name</h3>
+
+                            <p class="menu-description">
                                 @item.Description
                             </p>
 
-                            <h5 class="mt-auto">
-                                @item.Price.ToString("C")
-                            </h5>
+                            <div class="menu-card-bottom">
 
-                            <div class="mt-2">
-                                @if (item.IsAvailable)
-                                {
-                                    <span class="badge bg-success">
-                                        Available
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">
-                                        Unavailable
-                                    </span>
-                                }
-                            </div>
-
-                            <div class="mt-3">
+                                <span class="menu-price">
+                                    @item.Price.ToString("C")
+                                </span>
 
                                 <a asp-controller="Menu"
                                    asp-action="Details"
                                    asp-route-id="@item.Id"
-                                   class="btn btn-primary w-100">
+                                   class="btn btn-restaurant w-100">
                                     View Details
                                 </a>
 
@@ -81,6 +136,54 @@
             }
 
         </div>
+
+        <div id="noCategoryResults"
+             class="text-center mt-5 d-none">
+            <p>No menu items found in this category.</p>
+        </div>
     }
 
-</div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const filters = document.querySelectorAll(".menu-filter");
+            const items = document.querySelectorAll(".menu-grid-item");
+            const emptyMessage = document.getElementById("noCategoryResults");
+
+            filters.forEach(function (filter) {
+                filter.addEventListener("click", function () {
+                    const selectedCategory = this.dataset.category;
+                    let visibleCount = 0;
+
+                    filters.forEach(function (button) {
+                        button.classList.remove("active");
+                    });
+
+                    this.classList.add("active");
+
+                    items.forEach(function (item) {
+                        const matches =
+                            selectedCategory === "all" ||
+                            item.dataset.category === selectedCategory;
+
+                        item.classList.toggle("d-none", !matches);
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
+
+                    if (emptyMessage) {
+                        emptyMessage.classList.toggle(
+                            "d-none",
+                            visibleCount > 0
+                        );
+                    }
+                });
+            });
+        });
+    </script>
+}
+
