@@ -1,0 +1,213 @@
+
+@model List<RestaurantOrderingSystem.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "Our Menu";
+
+    var categories = Model?
+        .Select(item => item.Category)
+        .Where(category => !string.IsNullOrWhiteSpace(category))
+        .Distinct()
+        .OrderBy(category => category)
+        .ToList() ?? new List<string>();
+}
+
+<section class="menu-page">
+
+    <div class="menu-heading">
+        <span class="section-label">FRESH FROM THE GRILL</span>
+
+        <h1>Explore Our Menu</h1>
+
+        <p>
+            From juicy burgers to classic comfort food,
+            there's something for everyone.
+        </p>
+
+        <div class="mt-4">
+            <a asp-controller="Menu"
+               asp-action="Create"
+               class="btn btn-success">
+                + Add Food Item
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mt-3">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            No menu items are currently available.
+        </div>
+    }
+    else
+    {
+        <!-- Menu category filters -->
+        <div class="menu-filters">
+            <button type="button"
+                    class="menu-filter active"
+                    data-category="all">
+                All Items
+            </button>
+
+            @foreach (var category in categories)
+            {
+                <button type="button"
+                        class="menu-filter"
+                        data-category="@category">
+                    @category
+                </button>
+            }
+        </div>
+
+        <!-- Menu items -->
+        <div class="row g-4" id="menuGrid">
+
+            @foreach (var item in Model)
+            {
+                var imageName = item.Name switch
+                {
+                    "Cheeseburger" => "Burger.jpg",
+                    "Chicken Sandwich" => "ChickenSandwich.jpg",
+                    "French Fries" => "FrenchFries.jpg",
+                    "Salad" => "Salad.jpg",
+                    "Tomato Soup" => "TomatoSoup.jpg",
+                    "Grilled Cheese" => "GrilledCheese.jpg",
+                    "Soft Drink" => "Coke.jpg",
+                    _ => ""
+                };
+
+                <div class="col-md-6 col-lg-4 menu-grid-item"
+                     data-category="@item.Category">
+
+                    <div class="menu-card">
+
+                        <div class="menu-card-image">
+                            @if (!string.IsNullOrEmpty(imageName))
+                            {
+                                <img src="@Url.Content("~/images/menu/" + imageName)"
+                                     alt="@item.Name"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="menu-image-placeholder">
+                                    🍽️
+                                </div>
+                            }
+
+                            @if (item.IsAvailable)
+                            {
+                                <span class="menu-availability available">
+                                    Available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="menu-availability unavailable">
+                                    Unavailable
+                                </span>
+                            }
+                        </div>
+
+                        <div class="menu-card-content">
+
+                            <span class="menu-category">
+                                @item.Category
+                            </span>
+
+                            <h3>@item.Name</h3>
+
+                            <p class="menu-description">
+                                @item.Description
+                            </p>
+
+                            <div class="menu-card-bottom">
+
+                                <span class="menu-price">
+                                    @item.Price.ToString("C")
+                                </span>
+
+                                <a asp-controller="Menu"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-restaurant w-100">
+                                    View Details
+                                </a>
+
+                                @if (item.Id > 7)
+                                {
+                                    <a asp-controller="Menu"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-danger w-100 mt-2">
+                                        Remove Item
+                                    </a>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <div id="noCategoryResults"
+             class="text-center mt-5 d-none">
+            <p>No menu items found in this category.</p>
+        </div>
+    }
+
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const filters = document.querySelectorAll(".menu-filter");
+            const items = document.querySelectorAll(".menu-grid-item");
+            const emptyMessage = document.getElementById("noCategoryResults");
+
+            filters.forEach(function (filter) {
+                filter.addEventListener("click", function () {
+                    const selectedCategory = this.dataset.category;
+                    let visibleCount = 0;
+
+                    filters.forEach(function (button) {
+                        button.classList.remove("active");
+                    });
+
+                    this.classList.add("active");
+
+                    items.forEach(function (item) {
+                        const matches =
+                            selectedCategory === "all" ||
+                            item.dataset.category === selectedCategory;
+
+                        item.classList.toggle("d-none", !matches);
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
+
+                    if (emptyMessage) {
+                        emptyMessage.classList.toggle(
+                            "d-none",
+                            visibleCount > 0
+                        );
+                    }
+                });
+            });
+        });
+    </script>
+}

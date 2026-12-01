@@ -1,0 +1,278 @@
+@model List<RestaurantOrderingSystem.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+
+    var total = Model.Sum(item => item.LineTotal);
+
+    var itemCount = Model.Sum(item => item.Quantity);
+}
+
+<div class="container mt-4 mb-5" id="cartPage">
+
+    <h1>Your Shopping Cart</h1>
+
+    <p>Review your items before placing your order.</p>
+
+    @Html.AntiForgeryToken()
+
+    <div id="cartFeedback" role="status" aria-live="polite">
+
+        @if (TempData["CartSuccess"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["CartSuccess"]
+            </div>
+        }
+
+        @if (TempData["CartError"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["CartError"]
+            </div>
+        }
+
+    </div>
+
+    <div id="emptyCart" hidden="@(Model.Count > 0)">
+
+        <div class="card text-center p-5 mt-4">
+
+            <h2 class="h3">Your cart is empty</h2>
+
+            <p>Add something from our menu to get started.</p>
+
+            <div>
+
+                <a id="emptyCartMenu"
+                   asp-controller="Menu"
+                   asp-action="Index"
+                   class="btn btn-dark">
+
+                    Explore Our Menu
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="cartContent" hidden="@(Model.Count == 0)">
+
+        <p>
+            Items in cart:
+            <strong id="cartItemCount">@itemCount</strong>
+        </p>
+
+        <div class="row g-4">
+
+            <div class="col-lg-8" id="cartItems">
+
+                @foreach (var item in Model)
+                {
+                    <article class="card mb-3"
+                             data-cart-id="@item.Id"
+                             data-quantity="@item.Quantity">
+
+                        <div class="card-body">
+
+                            <h2 class="h5">@item.Name</h2>
+
+                            @if (item.Customizations.Count > 0)
+                            {
+                                <ul class="small mb-2">
+
+                                    @foreach (var option in item.Customizations)
+                                    {
+                                        <li>
+                                            @option.Name
+                                            (+@option.AdditionalPrice.ToString("C"))
+                                        </li>
+                                    }
+
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="small">
+                                    No customizations
+                                </p>
+                            }
+
+                            <p>
+
+                                <span data-unit-price>
+                                    @item.UnitPrice.ToString("C")
+                                </span>
+
+                                each
+
+                            </p>
+
+                            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+
+                                <div>
+
+                                    <label class="form-label"
+                                           for="qty-@item.Id">
+
+                                        Quantity
+
+                                        <span class="visually-hidden">
+                                            for @item.Name
+                                        </span>
+
+                                    </label>
+
+                                    <div class="d-flex flex-wrap gap-2 align-items-center">
+
+                                        <button type="button"
+                                                class="btn btn-outline-dark"
+                                                data-cart-action="minus"
+                                                disabled="@(item.Quantity <= 1)"
+                                                aria-label="Decrease quantity for @item.Name">
+
+                                            −
+
+                                        </button>
+
+                                        <input type="number"
+                                               class="form-control text-center"
+                                               id="qty-@item.Id"
+                                               data-quantity-input
+                                               value="@item.Quantity"
+                                               min="1"
+                                               max="20"
+                                               step="1"
+                                               readonly
+                                               style="width: 85px;" />
+
+                                        <button type="button"
+                                                class="btn btn-outline-dark"
+                                                data-cart-action="plus"
+                                                disabled="@(item.Quantity >= 20)"
+                                                aria-label="Increase quantity for @item.Name">
+
+                                            +
+
+                                        </button>
+
+                                        <form asp-controller="Cart"
+                                              asp-action="Edit"
+                                              method="get"
+                                              class="d-inline">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-dark"
+                                                    aria-label="Edit customizations for @item.Name">
+
+                                                Edit Customizations
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                                <div>
+
+                                    <p class="mb-2">
+
+                                        Item total:
+
+                                        <strong data-line-total>
+                                            @item.LineTotal.ToString("C")
+                                        </strong>
+
+                                    </p>
+
+                                    <button type="button"
+                                            class="btn btn-outline-danger"
+                                            data-cart-action="remove"
+                                            aria-label="Remove @item.Name from cart">
+
+                                        Remove
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <section class="card">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Order Summary</h2>
+
+                        <div class="d-flex justify-content-between">
+
+                            <span>Subtotal</span>
+
+                            <strong id="cartSubtotal">
+                                @total.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+
+                            <strong>Total</strong>
+
+                            <strong id="cartTotal">
+                                @total.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <p class="small mt-3">
+                            Delivery fees, if applicable,
+                            are added at checkout.
+                        </p>
+
+                        <a href="/order/checkout"
+                           class="btn btn-restaurant w-100"
+                           id="checkoutLink">
+
+                            Proceed to Checkout
+
+                        </a>
+
+                        <a asp-controller="Menu"
+                           asp-action="Index"
+                           class="btn btn-outline-dark w-100 mt-2">
+
+                            Continue Shopping
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

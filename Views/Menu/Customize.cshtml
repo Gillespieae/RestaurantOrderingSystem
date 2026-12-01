@@ -1,0 +1,359 @@
+
+@model RestaurantOrderingSystem.Models.MenuItem
+@using RestaurantOrderingSystem.Models
+
+@{
+    ViewData["Title"] = "Customize Order";
+
+    var customizations =
+        ViewBag.Customizations as List<Customization>
+        ?? new List<Customization>();
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Customize @Model.Name</h2>
+
+    <p class="text-muted">@Model.Description</p>
+
+    <h4>Base Price: @Model.Price.ToString("C")</h4>
+
+    @if (!Model.IsAvailable)
+    {
+        <div class="alert alert-warning" role="status">
+            This item is currently unavailable.
+        </div>
+    }
+
+    <hr />
+
+    <h5>Choose Your Extras</h5>
+
+    @foreach (var option in customizations)
+    {
+        <div class="form-check mb-2">
+            <input class="form-check-input customization-option"
+                   type="checkbox"
+                   id="option-@option.Id"
+                   value="@option.AdditionalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-name="@option.Name"
+                   data-id="@option.Id" />
+
+            <label class="form-check-label"
+                   for="option-@option.Id">
+                @option.Name
+                (+@option.AdditionalPrice.ToString("C"))
+            </label>
+        </div>
+    }
+
+    @if (customizations.Count == 0)
+    {
+        <p class="text-muted">
+            No customizations available for this item.
+        </p>
+    }
+
+    <hr />
+
+    <div class="mb-3">
+        <label for="quantity" class="form-label">
+            Quantity
+        </label>
+
+        <input type="number"
+               id="quantity"
+               class="form-control"
+               value="1"
+               min="1"
+               max="20"
+               style="max-width: 120px;" />
+    </div>
+
+    <h4>
+        Total:
+        <span id="totalPrice" aria-live="polite">
+            @Model.Price.ToString("C")
+        </span>
+    </h4>
+
+    @Html.AntiForgeryToken()
+
+    <button type="button"
+            class="btn btn-success mt-3"
+            id="addToCartBtn"
+            disabled="@(!Model.IsAvailable)">
+        Add to Cart
+    </button>
+
+    <div id="cartMessage"
+         class="mt-3"
+         role="status"
+         aria-live="polite"></div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+
+        <a asp-controller="Menu"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="btn btn-secondary">
+            Back
+        </a>
+
+        <a asp-controller="Menu"
+           asp-action="Index"
+           class="btn btn-outline-dark">
+            Continue Shopping
+        </a>
+
+        <a asp-controller="Cart"
+           asp-action="Index"
+           class="btn btn-dark">
+            View Cart
+        </a>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const basePrice = @Model.Price.ToString(
+            "0.00",
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+
+        const quantityInput =
+            document.getElementById("quantity");
+
+        const checkboxes =
+            document.querySelectorAll(".customization-option");
+
+        const totalPrice =
+            document.getElementById("totalPrice");
+
+        const addToCartBtn =
+            document.getElementById("addToCartBtn");
+
+        const cartMessage =
+            document.getElementById("cartMessage");
+
+        /**
+         * Defines customization options that cannot
+         * be selected together.
+         *
+         * Each pair contains two conflicting option IDs.
+         */
+        const conflictingOptions = [
+            [1, 11],   // Add Cheese / No Cheese
+            [3, 7],    // Add Tomato / No Tomato
+            [4, 8],    // Add Lettuce / No Lettuce
+            [5, 9],    // Add Onion / No Onion
+            [6, 10],   // Add Pickles / No Pickles
+            [18, 19],  // Extra Salt / No Salt
+            [22, 23],  // No Ice / Extra Ice
+            [24, 25],  // Extra Dressing / No Dressing
+            [28, 29]   // Extra Crackers / No Crackers
+        ];
+
+        /**
+         * Automatically unchecks a conflicting option
+         * when the customer selects another option.
+         */
+        function preventConflicts(selectedOption) {
+            if (!selectedOption.checked) {
+                return;
+            }
+
+            const selectedId = Number(
+                selectedOption.dataset.id
+            );
+
+            conflictingOptions.forEach(pair => {
+                if (!pair.includes(selectedId)) {
+                    return;
+                }
+
+                const conflictingId =
+                    pair[0] === selectedId
+                        ? pair[1]
+                        : pair[0];
+
+                const conflictingCheckbox =
+                    document.getElementById(
+                        "option-" + conflictingId
+                    );
+
+                if (conflictingCheckbox) {
+                    conflictingCheckbox.checked = false;
+                }
+            });
+        }
+
+        /**
+         * Calculates and displays the total price based on
+         * the selected customizations and quantity.
+         */
+        function updateTotal() {
+            let extras = 0;
+
+            checkboxes.forEach(option => {
+                if (option.checked) {
+                    extras += Number(option.value);
+                }
+            });
+
+            const quantity = Number(quantityInput.value);
+
+            if (!Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 20) {
+
+                totalPrice.textContent = "Invalid quantity";
+                return;
+            }
+
+            const total = (basePrice + extras) * quantity;
+
+            totalPrice.textContent = total.toLocaleString(
+                "en-US",
+                {
+                    style: "currency",
+                    currency: "USD"
+                }
+            );
+        }
+
+        /**
+         * Displays a success or error message on the page.
+         * Parameter message: Message displayed to the customer.
+         * Parameter success: Whether the operation succeeded.
+         */
+        function showCartMessage(message, success) {
+            cartMessage.textContent = message;
+
+            cartMessage.className = success
+                ? "alert alert-success mt-3"
+                : "alert alert-danger mt-3";
+        }
+
+        /**
+         * Sends the selected item, quantity and customizations
+         * to the shopping cart API using AJAX.
+         */
+        async function addToCart() {
+            const quantity = Number(quantityInput.value);
+
+            // Validate the quantity
+            if (!Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 20) {
+
+                showCartMessage(
+                    "Please enter a quantity between 1 and 20.",
+                    false
+                );
+
+                return;
+            }
+
+            const customizationIds = [];
+
+            // Collect the selected customization IDs
+            checkboxes.forEach(option => {
+                if (option.checked) {
+                    customizationIds.push(
+                        Number(option.dataset.id)
+                    );
+                }
+            });
+
+            const cartItem = {
+                menuItemId: @Model.Id,
+                quantity: quantity,
+                customizationIds: customizationIds
+            };
+
+            // Retrieve the security token
+            const token = document.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            ).value;
+
+            // Prevent repeated clicks while adding the item
+            addToCartBtn.disabled = true;
+            addToCartBtn.textContent = "Adding...";
+
+            try {
+                const response = await fetch("/api/cart", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": token
+                    },
+                    body: JSON.stringify(cartItem)
+                });
+
+                const result = await response.json()
+                    .catch(() => ({}));
+
+                // Check whether the request succeeded
+                if (!response.ok ||
+                    typeof result.itemCount !== "number") {
+
+                    showCartMessage(
+                        result.message ||
+                        "Unable to add item to cart.",
+                        false
+                    );
+
+                    return;
+                }
+
+                showCartMessage(
+                    "Item added to cart! Cart items: "
+                    + result.itemCount,
+                    true
+                );
+
+                // Notify other parts of the website that
+                // the shopping cart has been updated
+                document.dispatchEvent(
+                    new CustomEvent("cart:changed", {
+                        detail: result
+                    })
+                );
+            }
+            catch (error) {
+                showCartMessage(
+                    "Something went wrong. Please try again.",
+                    false
+                );
+
+                console.error(error);
+            }
+            finally {
+                addToCartBtn.disabled = @(!Model.IsAvailable ? "true" : "false");
+                addToCartBtn.textContent = "Add to Cart";
+            }
+        }
+
+        // Update the total and prevent conflicting selections
+        // whenever a customization checkbox changes
+        checkboxes.forEach(option => {
+            option.addEventListener("change", function () {
+                preventConflicts(option);
+                updateTotal();
+            });
+        });
+
+        // Update the total when the quantity changes
+        quantityInput.addEventListener("input", updateTotal);
+
+        // Add the selected item to the shopping cart
+        addToCartBtn.addEventListener("click", addToCart);
+
+        // Display the correct initial total
+        updateTotal();
+
+    </script>
+}

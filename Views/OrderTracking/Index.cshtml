@@ -1,0 +1,38 @@
+
+@model IEnumerable<RestaurantOrderingSystem.Models.Order>
+
+@{
+    ViewData["Title"] = "Track Order";
+}
+
+<div class="container mt-5">
+    <h2>@ViewData["Title"]</h2>
+
+    <form method="get"
+          asp-controller="OrderTracking"
+          asp-action="Details"
+          class="mb-4">
+
+        <div class="form-group">
+            <label for="orderId">Enter Order Number:</label>
+
+            <input type="number"
+                   class="form-control"
+                   id="orderId"
+                   name="id"
+                   min="1"
+                   required />
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger mt-3" role="alert">
+                @Html.ValidationSummary(false)
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary mt-2">
+            Track Order
+        </button>
+    </form>
+</div>

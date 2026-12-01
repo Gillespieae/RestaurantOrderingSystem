@@ -1,8 +1,91 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+    <div class="home-hero-content">
+        <span class="hero-label">WELCOME TO THE GRILL HOUSE</span>
+
+        <h1>Fresh Off the Grill.</h1>
+
+        <p>
+            Great burgers, delicious sandwiches, and your
+            favorite comfort foods. Freshly prepared and
+            made just the way you like them.
+        </p>
+
+        <div class="hero-buttons">
+            <a asp-controller="Menu"
+               asp-action="Index"
+               class="btn btn-restaurant">
+                Explore Our Menu
+            </a>
+
+            <a asp-controller="OrderTracking"
+               asp-action="Index"
+               class="btn btn-hero-outline">
+                Track Your Order
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="home-features">
+    <div class="home-section-heading">
+        <span class="section-label">WHY CHOOSE US</span>
+        <h2>Good Food. Good Times.</h2>
+        <p>
+            Everything you need for a great meal,
+            all in one place.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon">🍔</div>
+                <h3>Made Your Way</h3>
+                <p>
+                    Customize your favorite meals with
+                    the toppings and extras you love.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon">🥗</div>
+                <h3>Something for Everyone</h3>
+                <p>
+                    From burgers and sandwiches to
+                    fresh salads and classic sides.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <div class="feature-icon">📍</div>
+                <h3>Stay Updated</h3>
+                <p>
+                    Track your order and check its
+                    progress whenever you need to.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-cta">
+    <h2>Hungry Yet?</h2>
+    <p>
+        Take a look at our menu and find your next favorite meal.
+    </p>
+
+    <a asp-controller="Menu"
+       asp-action="Index"
+       class="btn btn-restaurant">
+        View Full Menu
+    </a>
+</section>

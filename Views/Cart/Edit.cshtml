@@ -1,0 +1,287 @@
+@using RestaurantOrderingSystem.Models
+@using System.Globalization
+
+@model CartItem
+
+@{
+    ViewData["Title"] = "Edit Customizations";
+
+    var options = ViewData["Options"] as List<CartCustomization>
+        ?? new List<CartCustomization>();
+}
+
+<div class="container mt-4 mb-5">
+
+    <h1>Edit Customizations</h1>
+
+    <p>Make changes to your existing cart item.</p>
+
+    <form asp-controller="Cart"
+          asp-action="SaveCustomizations"
+          method="post"
+          id="editCustomizationForm">
+
+        <input type="hidden"
+               name="id"
+               value="@Model.Id" />
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"
+             role="alert">
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <section class="card">
+
+                    <div class="card-body">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl"
+                                 alt="@Model.Name"
+                                 class="img-fluid rounded mb-3"
+                                 style="max-height: 250px;" />
+                        }
+
+                        <h2>@Model.Name</h2>
+
+                        <p>
+
+                            Base price:
+
+                            <strong>
+                                @Model.BasePrice.ToString("C")
+                            </strong>
+
+                        </p>
+
+                        <p>
+
+                            Quantity:
+
+                            <strong>@Model.Quantity</strong>
+
+                        </p>
+
+                        <hr />
+
+                        <h3 class="h5">Customize Your Item</h3>
+
+                        <p class="small">
+                            Your previous selections are already checked.
+                        </p>
+
+                        @if (options.Count == 0)
+                        {
+                            <p>
+                                No customizations are available
+                                for this item.
+                            </p>
+                        }
+
+                        @foreach (var option in options)
+                        {
+                            var isSelected = Model.Customizations
+                                .Any(selected => selected.Id == option.Id);
+
+                            <div class="form-check mb-3">
+
+                                <input type="checkbox"
+                                       class="form-check-input customization-option"
+                                       name="customizationIds"
+                                       id="option-@option.Id"
+                                       value="@option.Id"
+                                       checked="@isSelected"
+                                       data-price="@option.AdditionalPrice.ToString(CultureInfo.InvariantCulture)" />
+
+                                <label class="form-check-label"
+                                       for="option-@option.Id">
+
+                                    @option.Name
+
+                                    @if (option.AdditionalPrice > 0)
+                                    {
+                                        <span>
+                                            (+@option.AdditionalPrice.ToString("C"))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>(Free)</span>
+                                    }
+
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <section class="card"
+                         id="editSummary"
+                         data-base-price="@Model.BasePrice.ToString(CultureInfo.InvariantCulture)"
+                         data-quantity="@Model.Quantity">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Updated Item Summary</h2>
+
+                        <div class="d-flex justify-content-between">
+
+                            <span>Base Price</span>
+
+                            <strong>
+                                @Model.BasePrice.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-2">
+
+                            <span>Customizations</span>
+
+                            <strong id="customizationTotal">
+
+                                @Model.Customizations.Sum(option => option.AdditionalPrice).ToString("C")
+
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-2">
+
+                            <span>Price Per Item</span>
+
+                            <strong id="updatedUnitPrice">
+                                @Model.UnitPrice.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-2">
+
+                            <span>Quantity</span>
+
+                            <strong>@Model.Quantity</strong>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+
+                            <strong>Updated Total</strong>
+
+                            <strong id="updatedLineTotal"
+                                    class="fs-5"
+                                    aria-live="polite">
+
+                                @Model.LineTotal.ToString("C")
+
+                            </strong>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-restaurant w-100 mt-3">
+
+                            Save Changes
+
+                        </button>
+
+                        <a asp-controller="Cart"
+                           asp-action="Index"
+                           class="btn btn-outline-dark w-100 mt-2">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        // Retrieve the existing quantity and base price
+        const editSummary =
+            document.getElementById("editSummary");
+
+        const basePrice =
+            Number(editSummary.dataset.basePrice);
+
+        const quantity =
+            Number(editSummary.dataset.quantity);
+
+        const customizationOptions =
+            document.querySelectorAll(".customization-option");
+
+        const currency = new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD"
+        });
+
+        /**
+         * Recalculates the item price whenever
+         * a customization is selected or removed.
+         */
+        function updateCustomizationTotal() {
+
+            let extrasTotal = 0;
+
+            customizationOptions.forEach(option => {
+
+                if (option.checked) {
+
+                    extrasTotal += Number(option.dataset.price);
+                }
+            });
+
+            const unitPrice = basePrice + extrasTotal;
+
+            const lineTotal = unitPrice * quantity;
+
+            document.getElementById("customizationTotal")
+                .textContent = currency.format(extrasTotal);
+
+            document.getElementById("updatedUnitPrice")
+                .textContent = currency.format(unitPrice);
+
+            document.getElementById("updatedLineTotal")
+                .textContent = currency.format(lineTotal);
+        }
+
+        // Recalculate whenever the customer changes a selection
+        customizationOptions.forEach(option => {
+
+            option.addEventListener(
+                "change",
+                updateCustomizationTotal
+            );
+        });
+
+        // Calculate the starting total when the page loads
+        updateCustomizationTotal();
+
+    </script>
+
+}

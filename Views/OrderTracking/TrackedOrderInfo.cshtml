@@ -1,0 +1,109 @@
+
+@model RestaurantOrderingSystem.Models.Order
+@using RestaurantOrderingSystem.Models
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h2>Order Details</h2>
+
+<div class="card p-4 mt-3">
+    <h4>Order Number: @Model.Id</h4>
+
+    <p>
+        <strong>Customer Name:</strong>
+        @Model.Customer?.FirstName @Model.Customer?.LastName
+    </p>
+
+    <p>
+        <strong>Order Date:</strong>
+        @Model.OrderDate.ToString("g")
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        <span class="badge bg-info">@Model.OrderStatus</span>
+    </p>
+
+    <h5 class="mt-3">Items Ordered:</h5>
+
+    <ul class="list-group">
+        @foreach (var item in Model.OrderItems)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @item.MenuItem?.Name
+
+                <span>
+                    Qty: @item.Quantity —
+                    $@((item.Quantity * (item.MenuItem?.Price ?? 0)).ToString("F2"))
+                </span>
+            </li>
+        }
+    </ul>
+
+    @{
+        var calculatedTotal =
+            Model.OrderItems?.Sum(oi =>
+                oi.Quantity * (oi.MenuItem?.Price ?? 0)) ?? 0;
+    }
+
+    <h4 class="mt-3">
+        Total Price: $@calculatedTotal.ToString("F2")
+    </h4>
+</div>
+
+<!-- Employee order management: local testing only -->
+<div class="card p-4 mt-4">
+    <h4>Update Order Status</h4>
+
+    <p class="text-muted">
+        Select a new status for this order.
+    </p>
+
+    <form asp-controller="OrderTracking"
+          asp-action="UpdateStatus"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label for="status" class="form-label">
+                Order Status
+            </label>
+
+            <select name="status"
+                    id="status"
+                    class="form-select">
+
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    if (status == Model.OrderStatus)
+                    {
+                        <option value="@status" selected>
+                            @status
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@status">
+                            @status
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Update Status
+        </button>
+    </form>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">
+        Track Another Order
+    </a>
+</div>
