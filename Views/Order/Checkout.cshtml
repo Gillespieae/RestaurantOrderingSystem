@@ -1,0 +1,506 @@
+@model RestaurantOrderingSystem.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h1>Checkout</h1>
+
+    <p>Complete your information to place your order.</p>
+
+    <p class="small">
+        This is a classroom demonstration.
+        Please use fictional customer and payment information.
+    </p>
+
+    @if (Model.SavedCard != null)
+    {
+        <form asp-controller="Order"
+              asp-action="ForgetSavedCard"
+              method="post"
+              class="mb-3">
+
+            <div class="alert alert-secondary">
+
+                Remembered demo card ending in @Model.SavedCard.
+
+                <button type="submit"
+                        class="btn btn-sm btn-outline-dark ms-2">
+                    Forget Saved Card
+                </button>
+
+                <p class="small mb-0 mt-2">
+                    Forgetting your card reloads the checkout form.
+                </p>
+
+            </div>
+
+        </form>
+    }
+
+    <form asp-controller="Order"
+          asp-action="Create"
+          method="post"
+          id="checkoutForm">
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"
+             role="alert">
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <section class="card mb-3">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Customer Information</h2>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="FirstName"
+                                       class="form-label"></label>
+
+                                <input asp-for="FirstName"
+                                       class="form-control"
+                                       autocomplete="given-name"
+                                       required />
+
+                                <span asp-validation-for="FirstName"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="LastName"
+                                       class="form-label"></label>
+
+                                <input asp-for="LastName"
+                                       class="form-control"
+                                       autocomplete="family-name"
+                                       required />
+
+                                <span asp-validation-for="LastName"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Email"
+                                       class="form-label"></label>
+
+                                <input asp-for="Email"
+                                       class="form-control"
+                                       autocomplete="email"
+                                       required />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="PhoneNumber"
+                                       class="form-label"></label>
+
+                                <input asp-for="PhoneNumber"
+                                       class="form-control"
+                                       autocomplete="tel"
+                                       required />
+
+                                <span asp-validation-for="PhoneNumber"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="card mb-3">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Pickup or Delivery</h2>
+
+                        <label asp-for="OrderType"
+                               class="form-label"></label>
+
+                        <select asp-for="OrderType"
+                                class="form-select">
+
+                            <option value="Pickup">
+                                Pickup — Free
+                            </option>
+
+                            <option value="Delivery">
+                                Delivery — $3.99
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="OrderType"
+                              class="text-danger"></span>
+
+                        <div id="deliveryFields" class="mt-3">
+
+                            <hr />
+
+                            <h3 class="h5">Delivery Address</h3>
+
+                            <p class="small">
+                                Required for delivery orders only.
+                            </p>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-8">
+
+                                    <label asp-for="StreetAddress"
+                                           class="form-label"></label>
+
+                                    <input asp-for="StreetAddress"
+                                           class="form-control"
+                                           autocomplete="address-line1"
+                                           data-delivery-required />
+
+                                    <span asp-validation-for="StreetAddress"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <label asp-for="Apartment"
+                                           class="form-label"></label>
+
+                                    <input asp-for="Apartment"
+                                           class="form-control"
+                                           autocomplete="address-line2" />
+
+                                    <span asp-validation-for="Apartment"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                                <div class="col-md-5">
+
+                                    <label asp-for="City"
+                                           class="form-label"></label>
+
+                                    <input asp-for="City"
+                                           class="form-control"
+                                           autocomplete="address-level2"
+                                           data-delivery-required />
+
+                                    <span asp-validation-for="City"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                                <div class="col-md-3">
+
+                                    <label asp-for="State"
+                                           class="form-label"></label>
+
+                                    <input asp-for="State"
+                                           class="form-control"
+                                           autocomplete="address-level1"
+                                           data-delivery-required />
+
+                                    <span asp-validation-for="State"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <label asp-for="ZipCode"
+                                           class="form-label"></label>
+
+                                    <input asp-for="ZipCode"
+                                           class="form-control"
+                                           autocomplete="postal-code"
+                                           data-delivery-required />
+
+                                    <span asp-validation-for="ZipCode"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="card mb-3">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Payment Information</h2>
+
+                        <div class="alert alert-info">
+
+                            This is a simulated payment system.
+                            No real money will be charged.
+                            Use the provided demo cards only.
+
+                        </div>
+
+                        <label asp-for="PaymentMethod"
+                               class="form-label"></label>
+
+                        <select asp-for="PaymentMethod"
+                                class="form-select">
+
+                            <option value="DemoCard">
+                                Credit / Debit Card (Simulated)
+                            </option>
+
+                            <option value="Cash">
+                                Cash
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="PaymentMethod"
+                              class="text-danger"></span>
+
+                        <div id="demoCardFields" class="mt-3">
+
+                            <div class="mb-3">
+
+                                <label asp-for="CardholderName"
+                                       class="form-label"></label>
+
+                                <input asp-for="CardholderName"
+                                       class="form-control"
+                                       placeholder="Enter fictional cardholder name"
+                                       autocomplete="off" />
+
+                                <span asp-validation-for="CardholderName"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label asp-for="SelectedCard"
+                                       class="form-label"></label>
+
+                                <select asp-for="SelectedCard"
+                                        class="form-select">
+
+                                    <option value="4242">
+                                        Demo Debit Card — 4242
+                                    </option>
+
+                                    <option value="5555">
+                                        Demo Debit Card — 5555
+                                    </option>
+
+                                    <option value="1234">
+                                        Demo Debit Card — 1234
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="SelectedCard"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="rounded bg-dark text-white p-4 mb-3"
+                                 style="max-width: 420px;">
+
+                                <div class="d-flex justify-content-between mb-4">
+
+                                    <strong>DEMO BANK</strong>
+
+                                    <span>DEBIT</span>
+
+                                </div>
+
+                                <div class="fs-4 mb-3">
+
+                                    •••• •••• ••••
+                                    <span id="previewCardNumber">
+                                        @Model.SelectedCard
+                                    </span>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <small>CARDHOLDER</small>
+
+                                    <div id="previewCardholder">
+                                        CARDHOLDER NAME
+                                    </div>
+
+                                </div>
+
+                                <small>DEMONSTRATION ONLY</small>
+
+                            </div>
+
+                            <div class="form-check">
+
+                                <input asp-for="RememberCard"
+                                       class="form-check-input" />
+
+                                <label asp-for="RememberCard"
+                                       class="form-check-label"></label>
+
+                            </div>
+
+                            <p class="small mt-2">
+                                Your remembered demo card expires
+                                when your session ends.
+                            </p>
+
+                        </div>
+
+                        <div id="cashMessage"
+                             class="alert alert-secondary mt-3"
+                             hidden>
+
+                            <span id="cashPaymentText">
+                                Pay when you collect your order.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <section class="card"
+                         id="checkoutSummary"
+                         data-subtotal="@Model.Subtotal.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                         data-delivery-fee="@(RestaurantOrderingSystem.Models.CheckoutViewModel.DeliveryCharge.ToString(System.Globalization.CultureInfo.InvariantCulture))">
+
+                    <div class="card-body">
+
+                        <h2 class="h4">Order Summary</h2>
+
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="border-bottom py-3">
+
+                                <div class="d-flex justify-content-between gap-2">
+
+                                    <strong>
+                                        @item.Name × @item.Quantity
+                                    </strong>
+
+                                    <span>
+                                        @item.LineTotal.ToString("C")
+                                    </span>
+
+                                </div>
+
+                                @if (item.Customizations.Count > 0)
+                                {
+                                    <ul class="small mb-0">
+
+                                        @foreach (var option in item.Customizations)
+                                        {
+                                            <li>
+                                                @option.Name
+                                                (+@option.AdditionalPrice.ToString("C"))
+                                            </li>
+                                        }
+
+                                    </ul>
+                                }
+
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between mt-3">
+
+                            <span>Subtotal</span>
+
+                            <strong>
+                                @Model.Subtotal.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-2">
+
+                            <span>Delivery Fee</span>
+
+                            <strong id="deliveryFee">
+                                @Model.DeliveryFee.ToString("C")
+                            </strong>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+
+                            <h3 class="h5">Total</h3>
+
+                            <strong id="checkoutTotal"
+                                    class="fs-5"
+                                    aria-live="polite">
+
+                                @Model.Total.ToString("C")
+
+                            </strong>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-dark w-100 mt-3"
+                                id="placeOrderBtn">
+
+                            Place Order
+
+                        </button>
+
+                        <a asp-controller="Cart"
+                           asp-action="Index"
+                           class="btn btn-outline-dark w-100 mt-2">
+
+                            Back to Cart
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/checkout.js"
+            asp-append-version="true"></script>
+}

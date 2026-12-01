@@ -133,14 +133,43 @@ namespace RestaurantOrderingSystem.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CardLastFour")
+                        .HasMaxLength(4)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("OrderStatus")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("OrderType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("TotalAmount")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -153,8 +182,12 @@ namespace RestaurantOrderingSystem.Migrations
                         {
                             Id = 101,
                             CustomerId = 1,
+                            DeliveryFee = 0m,
                             OrderDate = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Utc),
-                            OrderStatus = 1
+                            OrderStatus = 1,
+                            OrderType = "Pickup",
+                            PaymentMethod = "NotRecorded",
+                            PaymentStatus = "NotRecorded"
                         });
                 });
 
@@ -164,6 +197,10 @@ namespace RestaurantOrderingSystem.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ItemName")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("MenuItemId")
                         .HasColumnType("INTEGER");
 
@@ -172,6 +209,14 @@ namespace RestaurantOrderingSystem.Migrations
 
                     b.Property<int>("Quantity")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("SelectedCustomizations")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -187,7 +232,8 @@ namespace RestaurantOrderingSystem.Migrations
                             Id = 1,
                             MenuItemId = 1,
                             OrderId = 101,
-                            Quantity = 2
+                            Quantity = 2,
+                            SelectedCustomizations = ""
                         });
                 });
 
