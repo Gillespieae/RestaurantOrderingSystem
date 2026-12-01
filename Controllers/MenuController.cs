@@ -10,10 +10,14 @@ namespace RestaurantOrderingSystem.Controllers
     public class MenuController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly MenuCustomizationCatalog _catalog;
 
-        public MenuController(ApplicationDbContext context)
+        public MenuController(
+            ApplicationDbContext context,
+            MenuCustomizationCatalog catalog)
         {
             _context = context;
+            _catalog = catalog;
         }
 
         // Display all menu items from SQLite
@@ -64,21 +68,16 @@ namespace RestaurantOrderingSystem.Controllers
 
             item.Category = item.CategoryNavigation?.Name ?? "";
 
-            var customizations = new List<Customization>
-            {
-                new() { Id = 1, Name = "Add Cheese", AdditionalPrice = 1.00m },
-                new() { Id = 2, Name = "Add Bacon", AdditionalPrice = 1.50m },
-                new() { Id = 3, Name = "Add Tomato", AdditionalPrice = 0.50m },
-                new() { Id = 4, Name = "Add Lettuce", AdditionalPrice = 0.50m },
-                new() { Id = 5, Name = "Add Onion", AdditionalPrice = 0.50m },
-                new() { Id = 6, Name = "Add Pickles", AdditionalPrice = 0.50m },
-                new() { Id = 7, Name = "No Tomato", AdditionalPrice = 0.00m },
-                new() { Id = 8, Name = "No Lettuce", AdditionalPrice = 0.00m },
-                new() { Id = 9, Name = "No Onion", AdditionalPrice = 0.00m },
-                new() { Id = 10, Name = "No Pickles", AdditionalPrice = 0.00m },
-                new() { Id = 11, Name = "No Cheese", AdditionalPrice = 0.00m },
-                new() { Id = 12, Name = "Extra Sauce", AdditionalPrice = 0.50m }
-            };
+            // Get the allowed customization options for this menu item
+            // and convert them to the model expected by the view.
+            var customizations = _catalog.GetOptions(item.Id, item.Category)
+                .Select(option => new Customization
+                {
+                    Id = option.Id,
+                    Name = option.Name,
+                    AdditionalPrice = option.AdditionalPrice
+                })
+                .ToList();
 
             ViewBag.Customizations = customizations;
             return View(item);

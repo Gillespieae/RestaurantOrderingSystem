@@ -23,7 +23,22 @@
             From juicy burgers to classic comfort food,
             there's something for everyone.
         </p>
+
+        <div class="mt-4">
+            <a asp-controller="Menu"
+               asp-action="Create"
+               class="btn btn-success">
+                + Add Food Item
+            </a>
+        </div>
     </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mt-3">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
     @if (Model == null || !Model.Any())
     {
@@ -126,6 +141,16 @@
                                     View Details
                                 </a>
 
+                                @if (item.Id > 7)
+                                {
+                                    <a asp-controller="Menu"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-danger w-100 mt-2">
+                                        Remove Item
+                                    </a>
+                                }
+
                             </div>
 
                         </div>
@@ -186,4 +211,3 @@
         });
     </script>
 }
-
