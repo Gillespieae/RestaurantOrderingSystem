@@ -1,4 +1,4 @@
-﻿
+﻿@inject RestaurantOrderingSystem.Services.CartService CartService
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -65,11 +65,13 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-controller="Cart"
-                               asp-action="Index">
+                            asp-controller="Cart"
+                            asp-action="Index">
                                 Cart
                                 <span id="navCartCount"
-                                      class="badge bg-light text-dark ms-1">0</span>
+                                    class="badge bg-light text-dark ms-1">
+                                    @CartService.GetItemCount()
+                                </span>
                             </a>
                         </li>
                     </ul>
