@@ -37,6 +37,21 @@ namespace RestaurantOrderingSystem.Migrations
                         {
                             Id = 1,
                             Name = "Burgers"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Sandwiches"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Sides"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Drinks"
                         });
                 });
 
@@ -156,10 +171,70 @@ namespace RestaurantOrderingSystem.Migrations
                             Id = 1,
                             CategoryId = 1,
                             Description = "",
-                            ImageUrl = "",
+                            ImageUrl = "/images/menu/Burger.jpg",
                             IsAvailable = true,
                             Name = "Cheeseburger",
                             Price = 9.99m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 2,
+                            Description = "",
+                            ImageUrl = "/images/menu/ChickenSandwich.jpg",
+                            IsAvailable = true,
+                            Name = "Chicken Sandwich",
+                            Price = 8.99m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 3,
+                            Description = "",
+                            ImageUrl = "/images/menu/FrenchFries.jpg",
+                            IsAvailable = true,
+                            Name = "French Fries",
+                            Price = 3.99m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 4,
+                            Description = "",
+                            ImageUrl = "/images/menu/Coke.jpg",
+                            IsAvailable = true,
+                            Name = "Soft Drink",
+                            Price = 2.49m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 3,
+                            Description = "",
+                            ImageUrl = "/images/menu/Salad.jpg",
+                            IsAvailable = true,
+                            Name = "Salad",
+                            Price = 4.99m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 3,
+                            Description = "",
+                            ImageUrl = "/images/menu/TomatoSoup.jpg",
+                            IsAvailable = true,
+                            Name = "Tomato Soup",
+                            Price = 3.49m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoryId = 2,
+                            Description = "",
+                            ImageUrl = "/images/menu/GrilledCheese.jpg",
+                            IsAvailable = true,
+                            Name = "Grilled Cheese",
+                            Price = 4.49m
                         });
                 });
 
